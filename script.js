@@ -851,12 +851,14 @@ function shuffleCards() {
 function switchDeck(newDeck) {
   currentDeck = newDeck;
   currentIndex = 0;
+  if (speakerBtn) speakerBtn.style.display = 'inline-flex';
   if (deckSelect) deckSelect.value = newDeck;
   renderCard();
 }
 
 function switchMode(newMode) {
   mode = newMode;
+  if (speakerBtn) speakerBtn.style.display = 'inline-flex';
   modeButtons.forEach((button) => {
     button.classList.toggle('active', button.dataset.mode === newMode);
   });
@@ -1036,21 +1038,12 @@ syncMobileInstructionVisibility();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js').catch((error) => {
-      console.error('Service worker registration failed:', error);
-    });
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
+      .then((reg) => reg.update())
+      .catch((error) => {
+        console.error('Service worker registration failed:', error);
+      });
   });
 }
 
 renderCard();
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .then(reg => {
-        // Check for updates automatically in the background
-        reg.update();
-        console.log('Service Worker registered!');
-      });
-  });
-} 
